@@ -1,3 +1,7 @@
-# COITUBE DSi v1.1
-
-Experimental client for local authorized media and YouTube metadata. Direct YouTube playback is not implemented. Compile with BlocksDS. Use the artifact from GitHub Actions. Hardware testing is pending. The accompanying local server and demo are in the previously supplied source ZIP.
+# COITUBE DSi v1.2 — experimental
+Unofficial homebrew; not affiliated with YouTube. Nintendo DS/DSi client plus portable Windows LAN bridge. No Docker or Python installation needed on the user's PC.
+1. Extract the entire COITUBE-complete ZIP.
+2. Run bridge/COITUBE-Bridge.exe on a trusted private network. Allow private-network firewall access only if prompted. Do not expose the port to the Internet. Leave bridge window open. The bundled helper executables must remain in the same folder.
+3. Copy COITUBE.nds and the generated bridge/COPY_TO_SD/coitube folder to the SD card root. Each bridge launch generates a fresh token; recopy server.txt.
+4. Start COITUBE in DSi mode from a compatible homebrew launcher, with saved Wi-Fi settings. Y tests the offline demo, X edits query, R searches YouTube, L searches local files from bridge/videos, A selects and plays, B returns, START pauses (resumes at next one-second group).
+5. Selected eligible videos are prepared on the PC, downloaded to SD, then played. This is not instant streaming. Limit: 10 minutes, public non-age-restricted, non-live; 128x96 at 10 fps, mono 16 kHz. Only download and convert content you have permission to use in this manner. No login, cookies, DRM or age restriction bypass. Some videos will not work due to YouTube restrictions, service changes, format availability, or network issues. No live hardware or live YouTube test is claimed.

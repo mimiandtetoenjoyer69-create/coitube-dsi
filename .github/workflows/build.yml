@@ -6,16 +6,68 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  nds:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Compile Nintendo DS ROM
         run: docker run --rm -v "$PWD:/work" -w /work --entrypoint bash skylyrac/blocksds:slim-latest -lc 'make'
-      - name: Verify executable
-        run: test -s COITUBE.nds
+      - run: test -s COITUBE.nds
       - uses: actions/upload-artifact@v4
         with:
           name: COITUBE-nds
           path: COITUBE.nds
+          if-no-files-found: error
+  protocol-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python server/bridge.py --selftest
+  windows-bridge:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Package portable Windows bridge
+        shell: pwsh
+        run: |
+          python -m pip install pyinstaller imageio-ffmpeg
+          python -m PyInstaller --noconfirm --onefile --name COITUBE-Bridge server/bridge.py
+          Copy-Item (Get-Command deno).Source dist/deno.exe
+          $ff = python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"
+          Copy-Item $ff dist/ffmpeg.exe
+          Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile dist/yt-dlp.exe
+          Copy-Item README.md dist/README.md
+          dist/COITUBE-Bridge.exe --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COITUBE-Windows-Bridge
+          path: dist/
+          if-no-files-found: error
+  package:
+    needs: [nds, protocol-test, windows-bridge]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: COITUBE-nds
+          path: package
+      - uses: actions/download-artifact@v4
+        with:
+          name: COITUBE-Windows-Bridge
+          path: package/bridge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COITUBE-complete
+          path: package/
           if-no-files-found: error
