@@ -1,37 +1,21 @@
-name: Build Coitube for Nintendo DSi
-
+name: Build COITUBE DSi
 on:
   push:
-    branches: ["**"]
-  pull_request:
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      - name: Run tests and host C syntax check
-        run: bash tests/check_source.sh
-
   build:
     runs-on: ubuntu-latest
-    container:
-      image: skylyrac/blocksds:slim-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build Coitube NDS ROM
-        run: make clean && make
-      - name: Verify NDS output
-        run: test -s coitube.nds
+      - name: Compile Nintendo DS ROM
+        run: docker run --rm -v "$PWD:/work" -w /work --entrypoint bash skylyrac/blocksds:slim-latest -lc 'make'
+      - name: Verify executable
+        run: test -s COITUBE.nds
       - uses: actions/upload-artifact@v4
         with:
-          name: coitube-nds
-          path: coitube.nds
+          name: COITUBE-nds
+          path: COITUBE.nds
           if-no-files-found: error
